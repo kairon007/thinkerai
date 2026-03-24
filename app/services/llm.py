@@ -1,18 +1,17 @@
 """
-LLM Service - handles calls to Anthropic Claude
+LLM Service - handles calls to Z.AI using OpenAI SDK
 """
 import os
 import json
-from typing import Optional
-import anthropic
+from openai import AsyncOpenAI
 
-client = anthropic.Anthropic(
-    api_key=os.getenv("ANTHROPIC_API_KEY")
+client = AsyncOpenAI(
+    api_key=os.getenv("ZAI_API_KEY"),
+    base_url="https://api.z.ai/api/paas/v4/"
 )
 
-# claude-3-haiku-20240307 is cheapest (~$0.25/1M input)
-# Use sonnet for better quality if needed
-DEFAULT_MODEL = "claude-3-haiku-20240307"
+# glm-5 is the default model
+DEFAULT_MODEL = "glm-5"
 
 
 async def call_llm(
@@ -22,18 +21,18 @@ async def call_llm(
     max_tokens: int = 1024
 ) -> str:
     """
-    Call Claude LLM and return the response text.
+    Call Z.AI LLM and return the response text.
     """
-    message = client.messages.create(
+    response = await client.chat.completions.create(
         model=model,
         max_tokens=max_tokens,
-        system=system_prompt,
         messages=[
+            {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt}
         ]
     )
 
-    return message.content[0].text
+    return response.choices[0].message.content
 
 
 async def call_llm_json(
@@ -43,7 +42,7 @@ async def call_llm_json(
     max_tokens: int = 1024
 ) -> dict:
     """
-    Call Claude LLM and parse JSON response.
+    Call Z.AI LLM and parse JSON response.
     Includes retry logic for invalid JSON.
     """
     for attempt in range(3):
@@ -52,7 +51,5 @@ async def call_llm_json(
             return json.loads(response)
         except json.JSONDecodeError:
             if attempt == 2:
-                # Last attempt failed, return error structure
                 return {"error": "Failed to parse JSON", "raw": response}
-            # Retry with stricter prompt
             user_prompt += "\n\nIMPORTANT: Return ONLY valid JSON. No markdown formatting."
