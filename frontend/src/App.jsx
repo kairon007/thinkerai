@@ -109,6 +109,8 @@ function App() {
 
         {/* Content Area */}
         <div className="content-area">
+          {/* Input & Stats Row */}
+          <div className="input-stats-row">
           {/* Input Section */}
           <section className="input-section">
             <div className="section-header">
@@ -171,7 +173,7 @@ function App() {
                 <span className={`dot ${result ? 'active' : ''}`}></span>
               </div>
             </div>
-            <div className="stat-card wide">
+            <div className="stat-card">
               <p className="stat-label">Historical Relevance</p>
               <div className="chart-bars">
                 <div className="bar" style={{ height: '30%' }}></div>
@@ -184,6 +186,7 @@ function App() {
               <p className="chart-note">{result ? 'Aligned with 12 existing archives' : 'Ready to analyze'}</p>
             </div>
           </section>
+          </div>
 
           {/* Error Display */}
           {error && (
