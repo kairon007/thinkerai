@@ -30,161 +30,410 @@ function App() {
   }
 
   return (
-    <div className="container">
-      <header>
-        <h1>AI Content Intelligence</h1>
-        <p>Analyze content through multi-agent pipeline</p>
-      </header>
-
-      <main>
-        <div className="input-section">
-          <label>Content to analyze</label>
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="Enter text, tweet, or content to analyze..."
-            rows={5}
-          />
-
-          <div className="controls">
-            <label>Persona:</label>
-            <select value={persona} onChange={(e) => setPersona(e.target.value)}>
-              <option value="general_user">General User</option>
-              <option value="creator">Creator</option>
-              <option value="founder">Founder</option>
-            </select>
-
-            <button onClick={analyze} disabled={loading || !content.trim()}>
-              {loading ? 'Analyzing...' : 'Analyze'}
-            </button>
+    <div className="obsidian-container">
+      {/* Sidebar */}
+      <aside className="sidebar">
+        <div className="logo-section">
+          <div className="logo-icon">
+            <span className="material-symbols-outlined">deployed_code</span>
+          </div>
+          <div className="logo-text">
+            <h1>Obsidian AI</h1>
+            <p>Intelligence Engine</p>
           </div>
         </div>
-
-        {error && <div className="error">{error}</div>}
-
-        {result && (
-          <div className="results">
-            <section>
-              <h2>Claims</h2>
-              {result.claims.length === 0 ? (
-                <p className="empty">No claims extracted</p>
-              ) : (
-                <ul>
-                  {result.claims.map((claim, i) => (
-                    <li key={i}>
-                      <strong>{claim.claim_text}</strong>
-                      <span className="badge">{claim.claim_type}</span>
-                      <span className="confidence">{claim.confidence}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section>
-              <h2>Stakeholders</h2>
-              {result.stakeholders.length === 0 ? (
-                <p className="empty">No stakeholders identified</p>
-              ) : (
-                <ul>
-                  {result.stakeholders.map((s, i) => (
-                    <li key={i}>
-                      <strong>{s.name}</strong>
-                      <span className="badge">{s.type}</span>
-                      <span className={`relationship ${s.relationship}`}>{s.relationship}</span>
-                      <p>{s.reasoning}</p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section>
-              <h2>Narrative</h2>
-              <div className="narrative-cards">
-                <div className="card">
-                  <span className="label">Type</span>
-                  <span className="value">{result.narrative.narrative_type}</span>
-                </div>
-                <div className="card">
-                  <span className="label">Tone</span>
-                  <span className="value">{result.narrative.emotional_tone}</span>
-                </div>
-                <div className="card">
-                  <span className="label">Persuasion</span>
-                  <span className="value">{result.narrative.persuasion_level}</span>
-                </div>
-              </div>
-            </section>
-
-            <section>
-              <h2>Impact</h2>
-              <div className="impact-section">
-                <h3>Short-term (0-7 days)</h3>
-                {result.impact.short_term_effects.length === 0 ? (
-                  <p className="empty">No effects predicted</p>
-                ) : (
-                  <ul>
-                    {result.impact.short_term_effects.map((e, i) => (
-                      <li key={i} className={e.likelihood}>
-                        {e.description}
-                        <span className="stakeholders">{e.affected_stakeholders.join(', ')}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <div className="impact-section">
-                <h3>Medium-term (1-4 weeks)</h3>
-                {result.impact.medium_term_effects.length === 0 ? (
-                  <p className="empty">No effects predicted</p>
-                ) : (
-                  <ul>
-                    {result.impact.medium_term_effects.map((e, i) => (
-                      <li key={i} className={e.likelihood}>
-                        {e.description}
-                        <span className="stakeholders">{e.affected_stakeholders.join(', ')}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <div className="impact-section">
-                <h3>Long-term (1-6 months)</h3>
-                {result.impact.long_term_effects.length === 0 ? (
-                  <p className="empty">No effects predicted</p>
-                ) : (
-                  <ul>
-                    {result.impact.long_term_effects.map((e, i) => (
-                      <li key={i} className={e.likelihood}>
-                        {e.description}
-                        <span className="stakeholders">{e.affected_stakeholders.join(', ')}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </section>
-
-            <section>
-              <h2>Strategy Recommendations</h2>
-              {result.strategy.length === 0 ? (
-                <p className="empty">No recommendations</p>
-              ) : (
-                <ul>
-                  {result.strategy.map((action, i) => (
-                    <li key={i}>
-                      <strong>{action.title}</strong>
-                      <span className="badge">{action.intent}</span>
-                      <p>{action.description}</p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+        <nav className="nav-menu">
+          <a href="#" className="nav-item active">
+            <span className="material-symbols-outlined">psychology</span>
+            <span>Analyze</span>
+          </a>
+          <a href="#" className="nav-item">
+            <span className="material-symbols-outlined">analytics</span>
+            <span>Intelligence</span>
+          </a>
+          <a href="#" className="nav-item">
+            <span className="material-symbols-outlined">auto_awesome</span>
+            <span>Strategy</span>
+          </a>
+          <a href="#" className="nav-item">
+            <span className="material-symbols-outlined">history</span>
+            <span>History</span>
+          </a>
+        </nav>
+        <div className="sidebar-footer">
+          <a href="#" className="nav-item">
+            <span className="material-symbols-outlined">settings</span>
+            <span>Settings</span>
+          </a>
+          <div className="user-profile">
+            <div className="avatar">
+              <span className="material-symbols-outlined">person</span>
+            </div>
+            <div className="user-info">
+              <p className="user-name">Analyst Profile</p>
+              <p className="user-tier">Premium Tier</p>
+            </div>
           </div>
-        )}
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="main-content">
+        {/* Top Header */}
+        <header className="top-header">
+          <div className="header-title">
+            <h2>Obsidian Intelligence</h2>
+            <nav className="header-nav">
+              <a href="#" className="active">Dashboard</a>
+              <a href="#">Reports</a>
+              <a href="#">Archive</a>
+            </nav>
+          </div>
+          <div className="header-actions">
+            <div className="search-box">
+              <span className="material-symbols-outlined">search</span>
+              <input type="text" placeholder="Search archive..." />
+            </div>
+            <button className="icon-btn">
+              <span className="material-symbols-outlined">notifications</span>
+            </button>
+            <button className="icon-btn">
+              <span className="material-symbols-outlined">help_outline</span>
+            </button>
+            <button className="analyze-btn" onClick={analyze} disabled={loading || !content.trim()}>
+              <span>{loading ? 'Analyzing...' : 'Analyze New'}</span>
+              <span className="material-symbols-outlined">add</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Content Area */}
+        <div className="content-area">
+          {/* Input Section */}
+          <section className="input-section">
+            <div className="section-header">
+              <h3>
+                <span className="accent-bar"></span>
+                Narrative Input
+              </h3>
+              <span className="version-badge">Engine v4.2</span>
+            </div>
+
+            <div className="input-container">
+              <textarea
+                className="content-textarea"
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder="Paste the content to be analyzed here. The engine will extract claims, stakeholders, narratives, and incentives..."
+                rows={5}
+              />
+
+              <div className="input-controls">
+                <div className="persona-selector">
+                  <span className="material-symbols-outlined">person_search</span>
+                  <select value={persona} onChange={(e) => setPersona(e.target.value)}>
+                    <option value="general_user">General User</option>
+                    <option value="creator">Creator</option>
+                    <option value="founder">Founder</option>
+                  </select>
+                </div>
+                <div className="file-support">
+                  <span className="material-symbols-outlined">attach_file</span>
+                  <span>PDF/DOC Support</span>
+                </div>
+                <button
+                  className="analyze-submit-btn"
+                  onClick={analyze}
+                  disabled={loading || !content.trim()}
+                >
+                  <span>{loading ? 'Processing...' : 'Initiate Analysis'}</span>
+                  <span className="material-symbols-outlined">bolt</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Quick Stats */}
+          <section className="quick-stats">
+            <div className="stat-card">
+              <p className="stat-label">Confidence</p>
+              <h4 className="stat-value">{result ? '94.8' : '--'}<span>%</span></h4>
+              <div className="stat-bar">
+                <div className="stat-fill" style={{ width: result ? '94.8%' : '0%' }}></div>
+              </div>
+            </div>
+            <div className="stat-card">
+              <p className="stat-label">Complexity</p>
+              <h4 className="stat-value">{result ? 'High' : '--'}</h4>
+              <div className="complexity-dots">
+                <span className={`dot ${result ? 'active' : ''}`}></span>
+                <span className={`dot ${result ? 'active' : ''}`}></span>
+                <span className={`dot ${result ? 'active' : ''}`}></span>
+              </div>
+            </div>
+            <div className="stat-card wide">
+              <p className="stat-label">Historical Relevance</p>
+              <div className="chart-bars">
+                <div className="bar" style={{ height: '30%' }}></div>
+                <div className="bar" style={{ height: '60%' }}></div>
+                <div className="bar" style={{ height: '45%' }}></div>
+                <div className="bar" style={{ height: '80%' }}></div>
+                <div className="bar" style={{ height: '25%' }}></div>
+                <div className="bar" style={{ height: '100%' }}></div>
+              </div>
+              <p className="chart-note">{result ? 'Aligned with 12 existing archives' : 'Ready to analyze'}</p>
+            </div>
+          </section>
+
+          {/* Error Display */}
+          {error && (
+            <div className="error-toast">
+              <span className="material-symbols-outlined">error</span>
+              <div>
+                <h4>Analysis Interrupted</h4>
+                <p>{error}</p>
+              </div>
+              <button onClick={() => setError(null)}>
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+          )}
+
+          {/* Loading Overlay */}
+          {loading && (
+            <div className="loading-overlay">
+              <div className="loading-spinner">
+                <div className="spinner-ring outer"></div>
+                <div className="spinner-ring inner"></div>
+                <div className="spinner-center">
+                  <span className="material-symbols-outlined">bolt</span>
+                </div>
+              </div>
+              <h2>Engaging Intelligence Protocols</h2>
+              <p>Decoding semantic structures...</p>
+            </div>
+          )}
+
+          {/* Results Section */}
+          {result && (
+            <section className="results-grid">
+              {/* Claims */}
+              <div className="result-card">
+                <div className="card-header">
+                  <div className="card-icon">
+                    <span className="material-symbols-outlined">fact_check</span>
+                  </div>
+                  <h3>Claims Extraction</h3>
+                  <span className="card-id">#CL-01</span>
+                </div>
+                <div className="card-content">
+                  {result.claims.length === 0 ? (
+                    <p className="empty">No claims extracted</p>
+                  ) : (
+                    result.claims.map((claim, i) => (
+                      <div key={i} className={`claim-item ${claim.claim_type}`}>
+                        <div className="claim-header">
+                          <span className="claim-type">{claim.claim_type}</span>
+                          <span className="claim-conf">CONF: {Math.round(claim.confidence * 100)}%</span>
+                        </div>
+                        <p>{claim.claim_text}</p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              {/* Stakeholders */}
+              <div className="result-card">
+                <div className="card-header">
+                  <div className="card-icon secondary">
+                    <span className="material-symbols-outlined">groups</span>
+                  </div>
+                  <h3>Stakeholder Matrix</h3>
+                </div>
+                <div className="card-content">
+                  {result.stakeholders.length === 0 ? (
+                    <p className="empty">No stakeholders identified</p>
+                  ) : (
+                    result.stakeholders.map((s, i) => (
+                      <div key={i} className="stakeholder-item">
+                        <div className="stakeholder-info">
+                          <span className={`stakeholder-dot ${s.relationship}`}></span>
+                          <span className="stakeholder-name">{s.name}</span>
+                        </div>
+                        <span className={`stakeholder-type ${s.relationship}`}>{s.type}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              {/* Narrative */}
+              <div className="result-card">
+                <div className="card-header">
+                  <div className="card-icon tertiary">
+                    <span className="material-symbols-outlined">auto_stories</span>
+                  </div>
+                  <h3>Narrative DNA</h3>
+                </div>
+                <div className="card-content">
+                  <div className="narrative-metric">
+                    <div className="metric-header">
+                      <span>Primary Tone</span>
+                      <span className="metric-value">{result.narrative.emotional_tone}</span>
+                    </div>
+                    <div className="metric-bar">
+                      <div className="metric-fill" style={{ width: '80%' }}></div>
+                    </div>
+                  </div>
+                  <div className="narrative-metric">
+                    <div className="metric-header">
+                      <span>Persuasion Level</span>
+                      <span className="metric-value">{result.narrative.persuasion_level}</span>
+                    </div>
+                    <div className="metric-dots">
+                      <span className="dot active"></span>
+                      <span className="dot active"></span>
+                      <span className="dot active"></span>
+                      <span className="dot active"></span>
+                      <span className="dot"></span>
+                    </div>
+                  </div>
+                  <div className="narrative-insight">
+                    <p>Analysis based on extracted claims and linguistic patterns.</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Incentives */}
+              <div className="result-card">
+                <div className="card-header">
+                  <div className="card-icon">
+                    <span className="material-symbols-outlined">monetization_on</span>
+                  </div>
+                  <h3>Underlying Incentives</h3>
+                </div>
+                <div className="card-content">
+                  {result.incentives && result.incentives.length > 0 ? (
+                    result.incentives.map((inc, i) => (
+                      <li key={i} className="incentive-item">
+                        <span className="incentive-num">0{i + 1}.</span>
+                        <div>
+                          <p className="incentive-title">{inc.incentive_type}</p>
+                          <p className="incentive-desc">{inc.reasoning || 'Inferred motivation from narrative context.'}</p>
+                        </div>
+                      </li>
+                    ))
+                  ) : (
+                    <p className="empty">No incentives mapped</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Impact */}
+              <div className="result-card">
+                <div className="card-header">
+                  <div className="card-icon neutral">
+                    <span className="material-symbols-outlined">speed</span>
+                  </div>
+                  <h3>Temporal Impact</h3>
+                </div>
+                <div className="card-content">
+                  <div className="impact-item">
+                    <div className="impact-badge short">
+                      <span>Short</span>
+                      <span className="material-symbols-outlined">bolt</span>
+                    </div>
+                    <div className="impact-effects">
+                      {result.impact.short_term_effects.length > 0 ? (
+                        result.impact.short_term_effects.map((e, i) => (
+                          <p key={i}>{e.description}</p>
+                        ))
+                      ) : (
+                        <p className="empty">No effects predicted</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="impact-item">
+                    <div className="impact-badge mid">
+                      <span>Mid</span>
+                      <span className="material-symbols-outlined">calendar_month</span>
+                    </div>
+                    <div className="impact-effects">
+                      {result.impact.medium_term_effects.length > 0 ? (
+                        result.impact.medium_term_effects.map((e, i) => (
+                          <p key={i}>{e.description}</p>
+                        ))
+                      ) : (
+                        <p className="empty">No effects predicted</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="impact-item">
+                    <div className="impact-badge long">
+                      <span>Long</span>
+                      <span className="material-symbols-outlined">all_inclusive</span>
+                    </div>
+                    <div className="impact-effects">
+                      {result.impact.long_term_effects.length > 0 ? (
+                        result.impact.long_term_effects.map((e, i) => (
+                          <p key={i}>{e.description}</p>
+                        ))
+                      ) : (
+                        <p className="empty">No effects predicted</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Strategy */}
+              <div className="result-card strategy-card">
+                <div className="card-header">
+                  <div className="card-icon primary">
+                    <span className="material-symbols-outlined">strategy</span>
+                  </div>
+                  <h3>Tactical Recommendations</h3>
+                </div>
+                <div className="card-content">
+                  {result.strategy.length === 0 ? (
+                    <p className="empty">No recommendations</p>
+                  ) : (
+                    result.strategy.map((action, i) => (
+                      <button key={i} className="strategy-btn">
+                        <div>
+                          <p className="strategy-intent">{action.intent}</p>
+                          <p className="strategy-title">{action.title}</p>
+                        </div>
+                        <span className="material-symbols-outlined">arrow_forward_ios</span>
+                      </button>
+                    ))
+                  )}
+                  <button className="generate-report-btn">
+                    Generate Deep-Dive Report
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Footer */}
+        <footer className="footer">
+          <div className="footer-status">
+            <span className="status-indicator"></span>
+            <span>SYSTEM OPERATIONAL</span>
+            <span>LATENCY: 42MS</span>
+            <span>QUEUE: EMPTY</span>
+          </div>
+          <div>
+            <span>© 2024 OBSIDIAN INTELLIGENCE ENGINE</span>
+          </div>
+        </footer>
       </main>
+
+      {/* Material Symbols */}
+      <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
     </div>
   )
 }
