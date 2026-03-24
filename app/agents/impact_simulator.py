@@ -1,0 +1,50 @@
+"""
+Impact Simulator Agent - projects possible outcomes
+"""
+import json
+from app.services.llm import call_llm
+
+SYSTEM_PROMPT = """You are an Impact Simulation Agent.
+
+Based on claims, stakeholders, and incentives, simulate possible outcomes.
+
+Output:
+* short_term_effects (0–7 days)
+* medium_term_effects (1–4 weeks)
+* long_term_effects (1–6 months)
+
+Each effect must include:
+* description
+* affected_stakeholders
+* likelihood (low, medium, high)
+
+Rules:
+* Avoid deterministic claims
+* Focus on plausible scenarios
+
+Return ONLY valid JSON."""
+
+
+async def simulate_impact(
+    claims: list[dict],
+    stakeholders: list[dict],
+    incentives: list[dict]
+) -> dict:
+    """Simulate short, medium, and long-term impacts."""
+    user_prompt = f"Claims: {json.dumps(claims)}\n\nStakeholders: {json.dumps(stakeholders)}\n\nIncentives: {json.dumps(incentives)}"
+
+    response = await call_llm(SYSTEM_PROMPT, user_prompt)
+
+    try:
+        data = json.loads(response)
+        return {
+            "short_term_effects": data.get("short_term_effects", []),
+            "medium_term_effects": data.get("medium_term_effects", []),
+            "long_term_effects": data.get("long_term_effects", [])
+        }
+    except json.JSONDecodeError:
+        return {
+            "short_term_effects": [],
+            "medium_term_effects": [],
+            "long_term_effects": []
+        }
