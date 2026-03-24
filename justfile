@@ -36,11 +36,11 @@ dev-backend:
 dev-frontend:
     cd frontend && npm run dev
 
-# Start both backend and frontend
+# Start both backend and frontend (run in separate terminals)
 dev:
-    @echo "Starting backend on http://localhost:8000"
-    @echo "Starting frontend on http://localhost:5173"
-    concurrently "just dev-backend" "just dev-frontend"
+    @echo "Run these in separate terminals:"
+    @echo "  just dev-backend   # Terminal 1"
+    @echo "  just dev-frontend # Terminal 2"
 
 # ===========================================
 # TESTING
