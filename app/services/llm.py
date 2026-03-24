@@ -10,14 +10,16 @@ client = anthropic.Anthropic(
     api_key=os.getenv("ANTHROPIC_API_KEY")
 )
 
-DEFAULT_MODEL = "claude-3-5-sonnet-20241022"
+# claude-3-haiku-20240307 is cheapest (~$0.25/1M input)
+# Use sonnet for better quality if needed
+DEFAULT_MODEL = "claude-3-haiku-20240307"
 
 
 async def call_llm(
     system_prompt: str,
     user_prompt: str,
     model: str = DEFAULT_MODEL,
-    max_tokens: int = 4096
+    max_tokens: int = 1024
 ) -> str:
     """
     Call Claude LLM and return the response text.
@@ -38,7 +40,7 @@ async def call_llm_json(
     system_prompt: str,
     user_prompt: str,
     model: str = DEFAULT_MODEL,
-    max_tokens: int = 4096
+    max_tokens: int = 1024
 ) -> dict:
     """
     Call Claude LLM and parse JSON response.
