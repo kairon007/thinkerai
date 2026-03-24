@@ -2,6 +2,7 @@
 Content Parser Agent - normalizes raw input to structured format
 """
 import json
+from typing import Optional
 from app.services.llm import call_llm
 
 SYSTEM_PROMPT = """You are a Content Normalization Agent.
@@ -29,7 +30,7 @@ Rules:
 Return ONLY valid JSON."""
 
 
-async def parse_content(content: str, content_type: str | None = None) -> dict:
+async def parse_content(content: str, content_type: Optional[str] = None) -> dict:
     """Parse raw content into structured format."""
     user_prompt = f"Content: {content}"
     if content_type:

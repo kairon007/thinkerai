@@ -1,6 +1,7 @@
 """
 Analysis Pipeline - orchestrates the multi-agent system
 """
+from typing import Optional
 from app.agents.content_parser import parse_content
 from app.agents.claim_extractor import extract_claims
 from app.agents.stakeholder_identifier import identify_stakeholders
@@ -10,7 +11,7 @@ from app.agents.impact_simulator import simulate_impact
 from app.agents.strategy_generator import generate_strategy
 
 
-async def run_analysis(content: str, content_type: str | None, persona: str) -> dict:
+async def run_analysis(content: str, content_type: Optional[str], persona: str) -> dict:
     """
     Run the full analysis pipeline.
     """
