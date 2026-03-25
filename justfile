@@ -10,7 +10,7 @@ default:
 
 # Install Python dependencies
 install-backend:
-    pip install -r requirements.txt
+    python3 -m pip install --break-system-packages -r requirements.txt
 
 # Install frontend dependencies
 install-frontend:
@@ -48,7 +48,7 @@ dev:
 
 # Run Python tests
 test-backend:
-    pytest tests/ -v
+    python3 -m pytest tests/ -v
 
 # Run frontend tests
 test-frontend:
