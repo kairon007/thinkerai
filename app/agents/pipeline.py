@@ -35,7 +35,7 @@ async def run_analysis(content: str, content_type: Optional[str], persona: str) 
 
     # Step 7: Generate strategy
     strategy = await generate_strategy(
-        parsed=parsed,
+        parsed_content=parsed,
         claims=claims,
         stakeholders=stakeholders,
         incentives=incentives,
