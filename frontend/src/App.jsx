@@ -219,10 +219,10 @@ function App() {
           )}
 
           {/* Results Section */}
-          {result && (
+          {(result || loading) && (
             <section className="results-grid">
               {/* Claims */}
-              <div className="result-card">
+              <div className={`result-card ${loading ? 'animating' : ''}`} style={loading ? { '--delay': '0s' } : {}}>
                 <div className="card-header">
                   <div className="card-icon">
                     <span className="material-symbols-outlined">fact_check</span>
@@ -231,10 +231,10 @@ function App() {
                   <span className="card-id">#CL-01</span>
                 </div>
                 <div className="card-content">
-                  {result.claims.length === 0 ? (
+                  {result?.claims?.length === 0 ? (
                     <p className="empty">No claims extracted</p>
                   ) : (
-                    result.claims.map((claim, i) => (
+                    result?.claims?.map((claim, i) => (
                       <div
                         key={i}
                         className={`claim-item ${claim.claim_type} ${expandedItem === `claim-${i}` ? 'expanded' : ''}`}
@@ -252,7 +252,7 @@ function App() {
               </div>
 
               {/* Stakeholders */}
-              <div className="result-card">
+              <div className={`result-card ${loading ? 'animating' : ''}`} style={loading ? { '--delay': '0.5s' } : {}}>
                 <div className="card-header">
                   <div className="card-icon secondary">
                     <span className="material-symbols-outlined">groups</span>
@@ -260,10 +260,10 @@ function App() {
                   <h3>Stakeholder Matrix</h3>
                 </div>
                 <div className="card-content">
-                  {result.stakeholders.length === 0 ? (
+                  {result?.stakeholders?.length === 0 ? (
                     <p className="empty">No stakeholders identified</p>
                   ) : (
-                    result.stakeholders.map((s, i) => (
+                    result?.stakeholders?.map((s, i) => (
                       <div
                         key={i}
                         className={`stakeholder-item ${expandedItem === `stakeholder-${i}` ? 'expanded' : ''}`}
@@ -287,7 +287,7 @@ function App() {
               </div>
 
               {/* Narrative */}
-              <div className="result-card">
+              <div className={`result-card ${loading ? 'animating' : ''}`} style={loading ? { '--delay': '1s' } : {}}>
                 <div className="card-header">
                   <div className="card-icon tertiary">
                     <span className="material-symbols-outlined">auto_stories</span>
@@ -298,7 +298,7 @@ function App() {
                   <div className="narrative-metric">
                     <div className="metric-header">
                       <span>Primary Tone</span>
-                      <span className="metric-value">{result.narrative.emotional_tone}</span>
+                      <span className="metric-value">{result?.narrative?.emotional_tone || result?.narrative?.narrative}</span>
                     </div>
                     <div className="metric-bar">
                       <div className="metric-fill" style={{ width: '80%' }}></div>
@@ -307,7 +307,7 @@ function App() {
                   <div className="narrative-metric">
                     <div className="metric-header">
                       <span>Persuasion Level</span>
-                      <span className="metric-value">{result.narrative.persuasion_level}</span>
+                      <span className="metric-value">{result?.narrative?.persuasion_level}</span>
                     </div>
                     <div className="metric-dots">
                       <span className="dot active"></span>
@@ -324,7 +324,7 @@ function App() {
               </div>
 
               {/* Incentives */}
-              <div className="result-card">
+              <div className={`result-card ${loading ? 'animating' : ''}`} style={loading ? { '--delay': '1.5s' } : {}}>
                 <div className="card-header">
                   <div className="card-icon">
                     <span className="material-symbols-outlined">monetization_on</span>
@@ -332,8 +332,8 @@ function App() {
                   <h3>Underlying Incentives</h3>
                 </div>
                 <div className="card-content">
-                  {result.incentives && result.incentives.length > 0 ? (
-                    result.incentives.map((inc, i) => (
+                  {result?.incentives && result?.incentives?.length > 0 ? (
+                    result?.incentives?.map((inc, i) => (
                       <div
                         key={i}
                         className={`incentive-item ${expandedItem === `incentive-${i}` ? 'expanded' : ''}`}
@@ -359,7 +359,7 @@ function App() {
               </div>
 
               {/* Impact */}
-              <div className="result-card">
+              <div className={`result-card ${loading ? 'animating' : ''}`} style={loading ? { '--delay': '2s' } : {}}>
                 <div className="card-header">
                   <div className="card-icon neutral">
                     <span className="material-symbols-outlined">speed</span>
@@ -373,8 +373,8 @@ function App() {
                       <span className="material-symbols-outlined">bolt</span>
                     </div>
                     <div className="impact-effects">
-                      {result.impact.short_term_effects.length > 0 ? (
-                        result.impact.short_term_effects.map((e, i) => (
+                      {result?.impact?.short_term_effects?.length > 0 ? (
+                        result?.impact?.short_term_effects?.map((e, i) => (
                           <p key={i}>{e.description}</p>
                         ))
                       ) : (
@@ -388,8 +388,8 @@ function App() {
                       <span className="material-symbols-outlined">calendar_month</span>
                     </div>
                     <div className="impact-effects">
-                      {result.impact.medium_term_effects.length > 0 ? (
-                        result.impact.medium_term_effects.map((e, i) => (
+                      {result?.impact?.medium_term_effects?.length > 0 ? (
+                        result?.impact?.medium_term_effects?.map((e, i) => (
                           <p key={i}>{e.description}</p>
                         ))
                       ) : (
@@ -403,8 +403,8 @@ function App() {
                       <span className="material-symbols-outlined">all_inclusive</span>
                     </div>
                     <div className="impact-effects">
-                      {result.impact.long_term_effects.length > 0 ? (
-                        result.impact.long_term_effects.map((e, i) => (
+                      {result?.impact?.long_term_effects?.length > 0 ? (
+                        result?.impact?.long_term_effects?.map((e, i) => (
                           <p key={i}>{e.description}</p>
                         ))
                       ) : (
@@ -416,7 +416,7 @@ function App() {
               </div>
 
               {/* Strategy */}
-              <div className="result-card strategy-card">
+              <div className={`result-card strategy-card ${loading ? 'animating' : ''}`} style={loading ? { '--delay': '2.5s' } : {}}>
                 <div className="card-header">
                   <div className="card-icon primary">
                     <span className="material-symbols-outlined">strategy</span>
@@ -424,10 +424,10 @@ function App() {
                   <h3>Tactical Recommendations</h3>
                 </div>
                 <div className="card-content">
-                  {result.strategy.length === 0 ? (
+                  {result?.strategy?.length === 0 ? (
                     <p className="empty">No recommendations</p>
                   ) : (
-                    result.strategy.map((action, i) => (
+                    result?.strategy?.map((action, i) => (
                       <button
                         key={i}
                         className={`strategy-btn ${expandedItem === `strategy-${i}` ? 'expanded' : ''}`}
