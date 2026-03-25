@@ -43,6 +43,20 @@ dev:
     @echo "  just dev-frontend # Terminal 2"
 
 # ===========================================
+# DATABASE
+# ===========================================
+
+# Setup PostgreSQL database (requires PostgreSQL installed)
+db-setup:
+    createdb thinkerai || true
+    @echo "Database 'thinkerai' ready"
+
+# Run database migrations
+db-migrate:
+    python3 -c "from app.main import app; import asyncio; asyncio.run(app.router.lifespan_context(None).__aenter__())"
+    @echo "Tables created - ensure DATABASE_URL is set in .env"
+
+# ===========================================
 # TESTING
 # ===========================================
 
