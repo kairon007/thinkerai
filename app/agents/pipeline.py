@@ -3,6 +3,8 @@ Analysis Pipeline - orchestrates the multi-agent system
 """
 import json
 import logging
+import hashlib
+import os
 from typing import Optional
 from app.agents.content_parser import parse_content
 from app.agents.claim_extractor import extract_claims
@@ -14,12 +16,29 @@ from app.agents.strategy_generator import generate_strategy
 
 logger = logging.getLogger(__name__)
 
+# Simple in-memory cache
+_cache: dict[str, dict] = {}
+CACHE_ENABLED = os.getenv("ENABLE_CACHE", "false").lower() == "true"
+
+
+def _get_cache_key(content: str, persona: str) -> str:
+    """Generate cache key from content and persona."""
+    data = f"{content}:{persona}"
+    return hashlib.sha256(data.encode()).hexdigest()
+
 
 async def run_analysis(content: str, content_type: Optional[str], persona: str) -> dict:
     """
     Run the full analysis pipeline.
     """
     logger.info(f"Starting analysis with content type: {content_type}, persona: {persona}")
+
+    # Check cache if enabled
+    if CACHE_ENABLED:
+        cache_key = _get_cache_key(content, persona)
+        if cache_key in _cache:
+            logger.info(f"Returning cached result for key: {cache_key[:8]}...")
+            return _cache[cache_key]
 
     # Step 1: Parse content
     logger.info("Step 1: Parsing content...")
@@ -75,4 +94,11 @@ async def run_analysis(content: str, content_type: Optional[str], persona: str) 
     }
 
     logger.info(f"Final result: {json.dumps(result, indent=2)}")
+
+    # Cache result if enabled
+    if CACHE_ENABLED:
+        cache_key = _get_cache_key(content, persona)
+        _cache[cache_key] = result
+        logger.info(f"Cached result with key: {cache_key[:8]}...")
+
     return result
