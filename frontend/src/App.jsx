@@ -1,37 +1,76 @@
 import { useState } from 'react'
 import axios from 'axios'
+import { AuthProvider, useAuth } from './context/AuthContext'
+import AuthModal from './components/AuthModal'
 import './App.css'
 
-function App() {
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+
+function AppContent() {
   const [content, setContent] = useState('')
   const [persona, setPersona] = useState('general_user')
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
   const [expandedItem, setExpandedItem] = useState(null)
+  const [authModalOpen, setAuthModalOpen] = useState(false)
+  const [authMode, setAuthMode] = useState('login')
+
+  const { user, token, login, register, logout, getQuota, loading: authLoading } = useAuth()
 
   const analyze = async () => {
     if (!content.trim()) return
+    if (!token) {
+      setAuthModalOpen(true)
+      setAuthMode('login')
+      return
+    }
 
     setLoading(true)
     setError(null)
     setResult(null)
 
     try {
-      const response = await axios.post('http://localhost:8000/api/v1/analyze', {
+      const response = await axios.post(`${API_URL}/api/v1/analyze`, {
         content,
         persona
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
       })
       setResult(response.data)
     } catch (err) {
-      setError(err.response?.data?.detail || err.message)
+      const detail = err.response?.data?.detail
+      if (err.response?.status === 429) {
+        setError(detail?.message || 'Quota exceeded. Upgrade to paid for unlimited queries.')
+      } else {
+        setError(detail || err.message)
+      }
     } finally {
       setLoading(false)
     }
   }
 
+  const openLogin = () => {
+    setAuthMode('login')
+    setAuthModalOpen(true)
+  }
+
+  const openRegister = () => {
+    setAuthMode('register')
+    setAuthModalOpen(true)
+  }
+
+  const quota = getQuota()
+
   return (
     <div className="obsidian-container">
+      {/* Auth Modal */}
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        initialMode={authMode}
+      />
+
       {/* Sidebar */}
       <aside className="sidebar">
         <div className="logo-section">
@@ -66,15 +105,33 @@ function App() {
             <span className="material-symbols-outlined">settings</span>
             <span>Settings</span>
           </a>
-          <div className="user-profile">
-            <div className="avatar">
-              <span className="material-symbols-outlined">person</span>
+          {user ? (
+            <div className="user-profile">
+              <div className="avatar">
+                <span className="material-symbols-outlined">person</span>
+              </div>
+              <div className="user-info">
+                <p className="user-name">{user.email.split('@')[0]}</p>
+                <p className="user-tier">{user.subscription_tier === 'paid' ? 'Premium Tier' : 'Free Tier'}</p>
+              </div>
+              {quota && (
+                <div className="quota-info">
+                  <span className="quota-used">{quota.used}/3 used</span>
+                  {quota.tier === 'free' && (
+                    <button className="upgrade-btn" onClick={() => {}}>Upgrade</button>
+                  )}
+                </div>
+              )}
+              <button className="logout-btn" onClick={logout}>
+                <span className="material-symbols-outlined">logout</span>
+              </button>
             </div>
-            <div className="user-info">
-              <p className="user-name">Analyst Profile</p>
-              <p className="user-tier">Premium Tier</p>
+          ) : (
+            <div className="auth-prompt">
+              <button className="login-btn" onClick={openLogin}>Sign In</button>
+              <button className="register-btn" onClick={openRegister}>Get Started</button>
             </div>
-          </div>
+          )}
         </div>
       </aside>
 
@@ -457,6 +514,14 @@ function App() {
       {/* Material Symbols */}
       <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
     </div>
+  )
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   )
 }
 
