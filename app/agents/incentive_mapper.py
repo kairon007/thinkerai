@@ -33,10 +33,11 @@ async def map_incentives(stakeholders: list[dict], claims: list[dict]) -> list[d
 
     try:
         data = json.loads(_clean_json_response(response))
-        # Handle case where LLM returns a list directly instead of {"incentives": [...]}
+        # Handle different response formats
         if isinstance(data, list):
             return data
-        return data.get("incentives", [])
+        # Try "stakeholder_incentives", "incentives", or return empty
+        return data.get("stakeholder_incentives") or data.get("incentives") or []
     except json.JSONDecodeError:
         logger.error(f"Failed to parse incentive response: {response}")
         return []
