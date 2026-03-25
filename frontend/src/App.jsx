@@ -8,6 +8,7 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
+  const [expandedItem, setExpandedItem] = useState(null)
 
   const analyze = async () => {
     if (!content.trim()) return
@@ -234,10 +235,14 @@ function App() {
                     <p className="empty">No claims extracted</p>
                   ) : (
                     result.claims.map((claim, i) => (
-                      <div key={i} className={`claim-item ${claim.claim_type}`}>
+                      <div
+                        key={i}
+                        className={`claim-item ${claim.claim_type} ${expandedItem === `claim-${i}` ? 'expanded' : ''}`}
+                        onClick={() => setExpandedItem(expandedItem === `claim-${i}` ? null : `claim-${i}`)}
+                      >
                         <div className="claim-header">
                           <span className="claim-type">{claim.claim_type}</span>
-                          <span className="claim-conf">CONF: {Math.round(claim.confidence * 100)}%</span>
+                          <span className="claim-conf">CONF: {Math.round((claim.confidence === 'high' ? 1 : claim.confidence === 'medium' ? 0.6 : 0.3) * 100)}%</span>
                         </div>
                         <p>{claim.claim_text}</p>
                       </div>
@@ -259,12 +264,22 @@ function App() {
                     <p className="empty">No stakeholders identified</p>
                   ) : (
                     result.stakeholders.map((s, i) => (
-                      <div key={i} className="stakeholder-item">
+                      <div
+                        key={i}
+                        className={`stakeholder-item ${expandedItem === `stakeholder-${i}` ? 'expanded' : ''}`}
+                        onClick={() => setExpandedItem(expandedItem === `stakeholder-${i}` ? null : `stakeholder-${i}`)}
+                      >
                         <div className="stakeholder-info">
                           <span className={`stakeholder-dot ${s.relationship}`}></span>
                           <span className="stakeholder-name">{s.name}</span>
                         </div>
-                        <span className={`stakeholder-type ${s.relationship}`}>{s.type}</span>
+                        <div className="stakeholder-right">
+                          <span className={`stakeholder-type ${s.relationship}`}>{s.type}</span>
+                          {expandedItem === `stakeholder-${i}` && s.reasoning && (
+                            <p className="stakeholder-reasoning">{s.reasoning}</p>
+                          )}
+                          <span className="expand-icon">{expandedItem === `stakeholder-${i}` ? '−' : '+'}</span>
+                        </div>
                       </div>
                     ))
                   )}
@@ -319,13 +334,23 @@ function App() {
                 <div className="card-content">
                   {result.incentives && result.incentives.length > 0 ? (
                     result.incentives.map((inc, i) => (
-                      <li key={i} className="incentive-item">
+                      <div
+                        key={i}
+                        className={`incentive-item ${expandedItem === `incentive-${i}` ? 'expanded' : ''}`}
+                        onClick={() => setExpandedItem(expandedItem === `incentive-${i}` ? null : `incentive-${i}`)}
+                      >
                         <span className="incentive-num">0{i + 1}.</span>
                         <div>
-                          <p className="incentive-title">{inc.incentive_type}</p>
-                          <p className="incentive-desc">{inc.reasoning || 'Inferred motivation from narrative context.'}</p>
+                          <p className="incentive-title">
+                            {inc.stakeholder && <span className="stakeholder-name">[{inc.stakeholder}] </span>}
+                            {inc.incentive_type}
+                          </p>
+                          {expandedItem === `incentive-${i}` && (
+                            <p className="incentive-desc">{inc.incentive_description || inc.reasoning || 'Inferred motivation from narrative context.'}</p>
+                          )}
                         </div>
-                      </li>
+                        <span className="expand-icon">{expandedItem === `incentive-${i}` ? '−' : '+'}</span>
+                      </div>
                     ))
                   ) : (
                     <p className="empty">No incentives mapped</p>
@@ -403,12 +428,21 @@ function App() {
                     <p className="empty">No recommendations</p>
                   ) : (
                     result.strategy.map((action, i) => (
-                      <button key={i} className="strategy-btn">
+                      <button
+                        key={i}
+                        className={`strategy-btn ${expandedItem === `strategy-${i}` ? 'expanded' : ''}`}
+                        onClick={() => setExpandedItem(expandedItem === `strategy-${i}` ? null : `strategy-${i}`)}
+                      >
                         <div>
                           <p className="strategy-intent">{action.intent}</p>
                           <p className="strategy-title">{action.title}</p>
+                          {expandedItem === `strategy-${i}` && (
+                            <p className="strategy-desc">{action.description}</p>
+                          )}
                         </div>
-                        <span className="material-symbols-outlined">arrow_forward_ios</span>
+                        <span className="material-symbols-outlined">
+                          {expandedItem === `strategy-${i}` ? 'expand_less' : 'arrow_forward_ios'}
+                        </span>
                       </button>
                     ))
                   )}
