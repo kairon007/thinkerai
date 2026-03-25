@@ -203,21 +203,6 @@ function App() {
             </div>
           )}
 
-          {/* Loading Overlay */}
-          {loading && (
-            <div className="loading-overlay">
-              <div className="loading-spinner">
-                <div className="spinner-ring outer"></div>
-                <div className="spinner-ring inner"></div>
-                <div className="spinner-center">
-                  <span className="material-symbols-outlined">bolt</span>
-                </div>
-              </div>
-              <h2>Engaging Intelligence Protocols</h2>
-              <p>Decoding semantic structures...</p>
-            </div>
-          )}
-
           {/* Results Section */}
           {(result || loading) && (
             <section className="results-grid">
