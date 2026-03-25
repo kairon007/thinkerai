@@ -1,7 +1,12 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel, model_validator
 from typing import Optional, Union
+from sqlalchemy.ext.asyncio import AsyncSession
 from app.agents.pipeline import run_analysis
+from app.dependencies import get_current_user
+from app.models.user import User
+from app.database import get_db
+from app.services.rate_limiter import check_and_consume_quota
 
 router = APIRouter(tags=["analysis"])
 
@@ -103,10 +108,26 @@ class AnalyzeResponse(BaseModel):
 
 
 @router.post("/analyze", response_model=AnalyzeResponse)
-async def analyze_content(request: AnalyzeRequest):
+async def analyze_content(
+    request: AnalyzeRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
     """
     Analyze content through the full multi-agent pipeline.
+    Requires authentication. Free tier limited to 3 queries per month.
     """
+    # Check rate limit and consume quota
+    allowed, reset_date = await check_and_consume_quota(db, current_user)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail={
+                "message": "Free quota exceeded. Upgrade to paid for unlimited queries.",
+                "reset_date": reset_date.isoformat() if reset_date else None
+            }
+        )
+
     try:
         result = await run_analysis(
             content=request.content,
