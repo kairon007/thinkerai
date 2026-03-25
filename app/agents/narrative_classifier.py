@@ -2,7 +2,10 @@
 Narrative Classifier Agent - classifies narrative type and tone
 """
 import json
+import logging
 from app.services.llm import call_llm
+
+logger = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = """You are a Narrative Classification Agent.
 
@@ -29,11 +32,20 @@ async def classify_narrative(parsed_content: dict, claims: list[dict]) -> dict:
     user_prompt = f"Content: {json.dumps(parsed_content)}\n\nClaims: {json.dumps(claims)}"
 
     response = await call_llm(SYSTEM_PROMPT, user_prompt)
+    logger.info(f"Narrative response: {response}")
 
     try:
         data = json.loads(response)
+        # Handle case where LLM returns a list directly
+        if isinstance(data, list):
+            return {
+                "narrative_type": "neutral",
+                "emotional_tone": "neutral",
+                "persuasion_level": "low"
+            }
         return data
     except json.JSONDecodeError:
+        logger.error(f"Failed to parse narrative response: {response}")
         return {
             "narrative_type": "neutral",
             "emotional_tone": "neutral",

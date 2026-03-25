@@ -2,7 +2,10 @@
 Strategy Generator Agent - generates persona-aware response strategies
 """
 import json
+import logging
 from app.services.llm import call_llm
+
+logger = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = """You are a Strategy Recommendation Agent.
 
@@ -48,9 +51,14 @@ Impact: {json.dumps(impact)}
 Persona: {persona}"""
 
     response = await call_llm(SYSTEM_PROMPT, user_prompt)
+    logger.info(f"Strategy response: {response}")
 
     try:
         data = json.loads(response)
+        # Handle case where LLM returns a list directly
+        if isinstance(data, list):
+            return data
         return data.get("suggested_actions", [])
     except json.JSONDecodeError:
+        logger.error(f"Failed to parse strategy response: {response}")
         return []

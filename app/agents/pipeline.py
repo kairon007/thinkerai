@@ -1,6 +1,8 @@
 """
 Analysis Pipeline - orchestrates the multi-agent system
 """
+import json
+import logging
 from typing import Optional
 from app.agents.content_parser import parse_content
 from app.agents.claim_extractor import extract_claims
@@ -10,30 +12,47 @@ from app.agents.narrative_classifier import classify_narrative
 from app.agents.impact_simulator import simulate_impact
 from app.agents.strategy_generator import generate_strategy
 
+logger = logging.getLogger(__name__)
+
 
 async def run_analysis(content: str, content_type: Optional[str], persona: str) -> dict:
     """
     Run the full analysis pipeline.
     """
+    logger.info(f"Starting analysis with content type: {content_type}, persona: {persona}")
+
     # Step 1: Parse content
+    logger.info("Step 1: Parsing content...")
     parsed = await parse_content(content, content_type)
+    logger.info(f"Parsed content: {json.dumps(parsed, indent=2)}")
 
     # Step 2: Extract claims
+    logger.info("Step 2: Extracting claims...")
     claims = await extract_claims(parsed)
+    logger.info(f"Extracted claims: {json.dumps(claims, indent=2)}")
 
     # Step 3: Identify stakeholders
+    logger.info("Step 3: Identifying stakeholders...")
     stakeholders = await identify_stakeholders(claims)
+    logger.info(f"Identified stakeholders: {json.dumps(stakeholders, indent=2)}")
 
     # Step 4: Map incentives
+    logger.info("Step 4: Mapping incentives...")
     incentives = await map_incentives(stakeholders, claims)
+    logger.info(f"Mapped incentives: {json.dumps(incentives, indent=2)}")
 
     # Step 5: Classify narrative
+    logger.info("Step 5: Classifying narrative...")
     narrative = await classify_narrative(parsed, claims)
+    logger.info(f"Classified narrative: {json.dumps(narrative, indent=2)}")
 
     # Step 6: Simulate impact
+    logger.info("Step 6: Simulating impact...")
     impact = await simulate_impact(claims, stakeholders, incentives)
+    logger.info(f"Simulated impact: {json.dumps(impact, indent=2)}")
 
     # Step 7: Generate strategy
+    logger.info("Step 7: Generating strategy...")
     strategy = await generate_strategy(
         parsed_content=parsed,
         claims=claims,
@@ -43,8 +62,9 @@ async def run_analysis(content: str, content_type: Optional[str], persona: str) 
         impact=impact,
         persona=persona
     )
+    logger.info(f"Generated strategy: {json.dumps(strategy, indent=2)}")
 
-    return {
+    result = {
         "content": parsed,
         "claims": claims,
         "stakeholders": stakeholders,
@@ -53,3 +73,6 @@ async def run_analysis(content: str, content_type: Optional[str], persona: str) 
         "impact": impact,
         "strategy": strategy,
     }
+
+    logger.info(f"Final result: {json.dumps(result, indent=2)}")
+    return result

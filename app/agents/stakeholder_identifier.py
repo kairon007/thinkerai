@@ -2,7 +2,10 @@
 Stakeholder Identifier Agent - identifies stakeholders impacted by content
 """
 import json
+import logging
 from app.services.llm import call_llm
+
+logger = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = """You are a Stakeholder Analysis Agent.
 
@@ -33,9 +36,14 @@ async def identify_stakeholders(claims: list[dict]) -> list[dict]:
     user_prompt = f"Claims: {json.dumps(claims)}"
 
     response = await call_llm(SYSTEM_PROMPT, user_prompt)
+    logger.info(f"Stakeholder response: {response}")
 
     try:
         data = json.loads(response)
+        # Handle case where LLM returns a list directly instead of {"stakeholders": [...]}
+        if isinstance(data, list):
+            return data
         return data.get("stakeholders", [])
     except json.JSONDecodeError:
+        logger.error(f"Failed to parse stakeholder response: {response}")
         return []
