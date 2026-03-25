@@ -2,8 +2,11 @@
 Content Parser Agent - normalizes raw input to structured format
 """
 import json
+import logging
 from typing import Optional
-from app.services.llm import call_llm
+from app.services.llm import call_llm, _clean_json_response
+
+logger = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = """You are a Content Normalization Agent.
 
@@ -37,10 +40,12 @@ async def parse_content(content: str, content_type: Optional[str] = None) -> dic
         user_prompt += f"\nContent type hint: {content_type}"
 
     response = await call_llm(SYSTEM_PROMPT, user_prompt)
+    logger.info(f"Content parser response: {response}")
 
     try:
-        return json.loads(response)
+        return json.loads(_clean_json_response(response))
     except json.JSONDecodeError:
+        logger.error(f"Failed to parse content response: {response}")
         # Fallback if LLM doesn't return valid JSON
         return {
             "main_text": content,

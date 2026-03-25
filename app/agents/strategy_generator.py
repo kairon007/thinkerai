@@ -3,7 +3,7 @@ Strategy Generator Agent - generates persona-aware response strategies
 """
 import json
 import logging
-from app.services.llm import call_llm
+from app.services.llm import call_llm, _clean_json_response
 
 logger = logging.getLogger(__name__)
 
@@ -54,16 +54,7 @@ Persona: {persona}"""
     logger.info(f"Strategy response: {response}")
 
     try:
-        # Strip markdown code blocks if present
-        clean_response = response.strip()
-        if clean_response.startswith("```json"):
-            clean_response = clean_response[7:]
-        elif clean_response.startswith("```"):
-            clean_response = clean_response[3:]
-        if clean_response.endswith("```"):
-            clean_response = clean_response[:-3]
-
-        data = json.loads(clean_response)
+        data = json.loads(_clean_json_response(response))
         # Handle case where LLM returns a list directly
         if isinstance(data, list):
             return data
