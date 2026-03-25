@@ -40,7 +40,16 @@ async def extract_claims(parsed_content: dict) -> list[dict]:
     logger.info(f"Claims response: {response}")
 
     try:
-        data = json.loads(response)
+        # Strip markdown code blocks if present
+        clean_response = response.strip()
+        if clean_response.startswith("```json"):
+            clean_response = clean_response[7:]
+        elif clean_response.startswith("```"):
+            clean_response = clean_response[3:]
+        if clean_response.endswith("```"):
+            clean_response = clean_response[:-3]
+
+        data = json.loads(clean_response)
         # Handle case where LLM returns a list directly instead of {"claims": [...]}
         if isinstance(data, list):
             return data
