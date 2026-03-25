@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
-from typing import Optional
+from pydantic import BaseModel, model_validator
+from typing import Optional, Union
 from app.agents.pipeline import run_analysis
 
 router = APIRouter(tags=["analysis"])
@@ -32,8 +32,14 @@ class Incentive(BaseModel):
     strength: str  # weak, moderate, strong
 
 
+class IncentiveGroup(BaseModel):
+    stakeholder_name: str
+    incentives: list[Incentive]
+
+
 class Narrative(BaseModel):
-    narrative_type: str  # fear-driven, hype-driven, informational, opinionated, promotional, misleading, neutral
+    narrative_type: Optional[str] = None  # fear-driven, hype-driven, informational, opinionated, promotional, misleading, neutral
+    narrative: Optional[str] = None  # Some models return 'narrative' instead
     emotional_tone: str  # positive, negative, neutral, mixed
     persuasion_level: str  # low, medium, high
 
@@ -60,10 +66,40 @@ class AnalyzeResponse(BaseModel):
     content: dict
     claims: list[Claim]
     stakeholders: list[Stakeholder]
-    incentives: list[Incentive]
-    narrative: Narrative
+    incentives: list[Union[Incentive, IncentiveGroup]]
+    narrative: Union[Narrative, dict]
     impact: Impact
     strategy: list[SuggestedAction]
+
+    @model_validator(mode='before')
+    @classmethod
+    def transform_response(cls, data):
+        """Transform LLM response to match schema."""
+        if isinstance(data, dict):
+            # Transform incentives if needed
+            if 'incentives' in data and data['incentives']:
+                transformed = []
+                for inc in data['incentives']:
+                    # If LLM returns grouped format, flatten it
+                    if 'incentives' in inc and 'stakeholder_name' in inc:
+                        for sub_inc in inc['incentives']:
+                            transformed.append(Incentive(
+                                stakeholder=inc['stakeholder_name'],
+                                incentive_type=sub_inc.get('incentive_type', ''),
+                                incentive_description=sub_inc.get('incentive_description', ''),
+                                strength=sub_inc.get('strength', '')
+                            ))
+                    else:
+                        transformed.append(inc)
+                data['incentives'] = transformed
+
+            # Transform narrative if needed
+            if 'narrative' in data and isinstance(data['narrative'], dict):
+                # Handle 'narrative' field vs 'narrative_type'
+                if 'narrative' in data['narrative'] and 'narrative_type' not in data['narrative']:
+                    data['narrative']['narrative_type'] = data['narrative'].get('narrative', 'neutral')
+
+        return data
 
 
 @router.post("/analyze", response_model=AnalyzeResponse)
