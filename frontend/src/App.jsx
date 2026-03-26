@@ -107,12 +107,17 @@ function AppContent() {
           </a>
           {user ? (
             <div className="user-profile">
-              <div className="avatar">
-                <span className="material-symbols-outlined">person</span>
-              </div>
-              <div className="user-info">
-                <p className="user-name">{user.email.split('@')[0]}</p>
-                <p className="user-tier">{user.subscription_tier === 'paid' ? 'Premium Tier' : 'Free Tier'}</p>
+              <div className="user-profile-top">
+                <div className="avatar">
+                  <span className="material-symbols-outlined">person</span>
+                </div>
+                <div className="user-info">
+                  <p className="user-name">{user.email.split('@')[0]}</p>
+                  <p className="user-tier">{user.subscription_tier === 'paid' ? 'Premium Tier' : 'Free Tier'}</p>
+                </div>
+                <button className="logout-btn" onClick={logout}>
+                  <span className="material-symbols-outlined">logout</span>
+                </button>
               </div>
               {quota && (
                 <div className="quota-info">
@@ -122,9 +127,6 @@ function AppContent() {
                   )}
                 </div>
               )}
-              <button className="logout-btn" onClick={logout}>
-                <span className="material-symbols-outlined">logout</span>
-              </button>
             </div>
           ) : (
             <div className="auth-prompt">

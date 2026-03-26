@@ -73,6 +73,19 @@ body {
   .sidebar { width: 256px; }
 }
 
+/* Hide user info text on mobile sidebar */
+@media (max-width: 1023px) {
+  .user-profile .user-info {
+    display: none;
+  }
+  .user-profile .quota-info {
+    display: none;
+  }
+  .user-profile-top {
+    justify-content: center;
+  }
+}
+
 .logo-section {
   display: flex;
   align-items: center;
@@ -1343,10 +1356,16 @@ body {
 /* User Profile */
 .user-profile {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 8px;
   padding: 12px;
   position: relative;
+}
+
+.user-profile-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .user-profile .avatar {
@@ -1357,6 +1376,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .user-profile .avatar .material-symbols-outlined {
@@ -1389,8 +1409,11 @@ body {
 .quota-info {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 4px;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--surface-container);
+  border-radius: 6px;
+  margin-left: 48px;
 }
 
 .quota-used {
@@ -1425,6 +1448,7 @@ body {
   border-radius: 8px;
   transition: all 0.2s;
   opacity: 0.6;
+  margin-left: auto;
 }
 
 .logout-btn:hover {
