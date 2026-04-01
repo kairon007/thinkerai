@@ -24,15 +24,17 @@ _langfuse = None
 
 
 def get_langfuse():
-    """Get or create Langfuse client (lazy init)."""
+    """Get or create Langfuse client (lazy init).
+    Uses environment variables: LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LANGFUSE_HOST
+    """
     global _langfuse
     if _langfuse is None and os.getenv("LANGFUSE_PUBLIC_KEY"):
-        from langfuse import Langfuse
-        _langfuse = Langfuse(
-            public_key=os.getenv("LANGFUSE_PUBLIC_KEY"),
-            secret_key=os.getenv("LANGFUSE_SECRET_KEY"),
-            host=os.getenv("LANGFUSE_HOST", "https://cloud.langfuse.com")
-        )
+        from langfuse import get_client
+        # Set env vars if provided (Langfuse SDK reads them automatically)
+        os.environ.setdefault("LANGFUSE_SECRET_KEY", os.getenv("LANGFUSE_SECRET_KEY", ""))
+        os.environ.setdefault("LANGFUSE_HOST", os.getenv("LANGFUSE_HOST", "https://cloud.langfuse.com"))
+        _langfuse = get_client()
+        _langfuse.flush()
     return _langfuse
 
 
@@ -82,19 +84,22 @@ async def call_llm(
     # Track with Langfuse if available
     if langfuse:
         try:
-            langfuse.generation(
+            with langfuse.start_as_current_observation(
+                as_type="generation",
                 name=f"call_llm:{model}",
                 model=model,
-                input_text=user_prompt,
-                output_text=content,
-                model_parameters={"temperature": 0.7, "max_tokens": max_tokens},
-                usage={
-                    "prompt_tokens": response.usage.prompt_tokens if response.usage else None,
-                    "completion_tokens": response.usage.completion_tokens if response.usage else None,
-                    "total_tokens": response.usage.total_tokens if response.usage else None
-                },
-                latency_ms=latency_ms
-            )
+                input=user_prompt,
+                model_parameters={"temperature": 0.7, "max_tokens": max_tokens}
+            ) as generation:
+                generation.update(
+                    output=content,
+                    usage={
+                        "prompt_tokens": response.usage.prompt_tokens if response.usage else None,
+                        "completion_tokens": response.usage.completion_tokens if response.usage else None,
+                        "total_tokens": response.usage.total_tokens if response.usage else None
+                    },
+                    metadata={"latency_ms": latency_ms}
+                )
         except Exception as e:
             logger.warning(f"Failed to track with Langfuse: {e}")
 
