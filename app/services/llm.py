@@ -19,6 +19,22 @@ client = AsyncOpenAI(
 # glm-5 is the default model
 DEFAULT_MODEL = "glm-5"
 
+# Langfuse client for observability
+_langfuse = None
+
+
+def get_langfuse():
+    """Get or create Langfuse client (lazy init)."""
+    global _langfuse
+    if _langfuse is None and os.getenv("LANGFUSE_PUBLIC_KEY"):
+        from langfuse import Langfuse
+        _langfuse = Langfuse(
+            public_key=os.getenv("LANGFUSE_PUBLIC_KEY"),
+            secret_key=os.getenv("LANGFUSE_SECRET_KEY"),
+            host=os.getenv("LANGFUSE_HOST", "https://cloud.langfuse.com")
+        )
+    return _langfuse
+
 
 def _clean_json_response(response: str) -> str:
     """Clean markdown code blocks from LLM response."""
@@ -41,6 +57,10 @@ async def call_llm(
     """
     Call Z.AI LLM and return the response text.
     """
+    import time
+    start_time = time.perf_counter()
+    langfuse = get_langfuse()
+
     logger.info(f"LLM call - prompt length: {len(user_prompt)}")
     response = await client.chat.completions.create(
         model=model,
@@ -52,10 +72,32 @@ async def call_llm(
         ]
     )
 
+    latency_ms = (time.perf_counter() - start_time) * 1000
+
     content = response.choices[0].message.content
     if content is None or content.strip() == "":
         logger.warning("LLM returned empty content")
-        return "{}"
+        content = "{}"
+
+    # Track with Langfuse if available
+    if langfuse:
+        try:
+            langfuse.generation(
+                name=f"call_llm:{model}",
+                model=model,
+                input_text=user_prompt,
+                output_text=content,
+                model_parameters={"temperature": 0.7, "max_tokens": max_tokens},
+                usage={
+                    "prompt_tokens": response.usage.prompt_tokens if response.usage else None,
+                    "completion_tokens": response.usage.completion_tokens if response.usage else None,
+                    "total_tokens": response.usage.total_tokens if response.usage else None
+                },
+                latency_ms=latency_ms
+            )
+        except Exception as e:
+            logger.warning(f"Failed to track with Langfuse: {e}")
+
     logger.info(f"LLM response length: {len(content)}")
     return content
 
