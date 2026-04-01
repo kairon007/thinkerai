@@ -9,7 +9,10 @@
 
 > Transform chaotic content into structured intelligence. A production-ready multi-agent AI system that extracts claims, maps stakeholders, identifies incentives, classifies narratives, simulates impacts, and generates persona-aware strategies — all in one pipeline.
 
+
 ---
+
+![gif](https://github.com/user-attachments/assets/5c57b88e-f855-4676-9e1d-d403c7658fe7)
 <img width="3230" height="3670" alt="AI Content Intelligence - localhost" src="https://github.com/user-attachments/assets/decace63-d203-41e0-95f0-c1082882e4a2" />
 
 ## The Problem
